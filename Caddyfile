@@ -1,0 +1,15 @@
+{$SITE} {
+	root * /srv
+	encode zstd gzip
+
+	# Dosya adları içeriğe göre değişir; sayfa ise her açılışta sorulur
+	@assets {
+		path /assets/*
+		file
+	}
+	header ?Cache-Control no-cache
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	header X-Content-Type-Options nosniff
+
+	file_server
+}

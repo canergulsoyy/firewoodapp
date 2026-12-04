@@ -1,0 +1,17 @@
+services:
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      # .env içinde SITE=alanadin.com yazınca HTTPS kendiliğinden açılır
+      SITE: ${SITE:-:80}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./dist:/srv:ro
+      - caddy:/data
+
+volumes:
+  caddy: # sertifikalar
