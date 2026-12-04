@@ -17,6 +17,7 @@ import { Pile } from './render/pile';
 import { Preview } from './render/preview';
 import { noiseTexture, TreeAtlas } from './render/textures';
 import { woodMaterial } from './render/woodMaterial';
+import { lang } from './lang';
 import { load, store } from './save';
 import { count } from './stats';
 import { UI } from './ui';
@@ -64,7 +65,10 @@ async function start() {
     store(save);
   };
   ui.feed.onclick = () => game.feed();
-  document.getElementById('focus')!.onclick = () => focus.start();
+  // Düğme yalnızca pomodoro sayfasında var; orada ateş hep odunsuz yanar.
+  const ignite = document.getElementById('ignite');
+  ignite?.addEventListener('click', () => focus.start(true));
+  document.getElementById('focus')!.onclick = () => focus.start(ignite ? true : undefined);
   canvas.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') rig.nudge(-1.2);
     else if (e.key === 'ArrowRight') rig.nudge(1.2);
@@ -133,6 +137,6 @@ count();
 start().catch((e) => {
   console.error(e);
   const c = document.getElementById('curtain')!;
-  c.textContent = 'Sahne açılamadı. Tarayıcında WebGL 2 kapalı olabilir.';
+  c.textContent = lang('Sahne açılamadı. Tarayıcında WebGL 2 kapalı olabilir.', 'The scene could not open. WebGL 2 may be turned off in your browser.');
   c.classList.add('on');
 });

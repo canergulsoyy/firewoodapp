@@ -1,3 +1,4 @@
+import { lang } from './lang';
 function addPops(d: Float32Array, rate: number) {
   for (let n = (d.length / rate) * 4; n > 0; n--) {
     const at = Math.floor(Math.random() * (d.length - rate * 0.1)), peak = 0.03 + Math.random() ** 4 * 0.3;
@@ -123,7 +124,7 @@ export class Audio {
     this.hearth.muted = this.muted;
     void this.hearth.play().catch(() => {}); // izin yoksa ilk dokunuşta başlar
     if (!session) return;
-    session.metadata = new MediaMetadata({ title: 'Odak ateşi', artist: 'Korağaç' });
+    session.metadata = new MediaMetadata({ title: lang('Odak ateşi', 'Focus fire'), artist: 'Korağaç' });
     session.setActionHandler('play', () => { void this.hearth!.play().catch(() => {}); this.wake(); });
     session.setActionHandler('pause', () => this.hearth!.pause());
     const whole = minutes * 60;

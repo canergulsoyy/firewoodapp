@@ -1,31 +1,31 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="[[tr|en]]">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Odun yar, ağacın geçmişini halkalarından oku, ateşi besle.">
   <meta name="theme-color" content="#17120e">
-  <title>Korağaç</title>
+  <!--head-->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23e2bd85' stroke='%237a4a25' stroke-width='2'%3E%3Ccircle cx='16' cy='16' r='14'/%3E%3Ccircle cx='15' cy='16' r='9'/%3E%3Ccircle cx='15' cy='15' r='4'/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body>
-  <canvas id="scene" tabindex="0" aria-label="Kütük. Sol ve sağ ok çevirir, boşluk tuşu yarar."></canvas>
+  <canvas id="scene" tabindex="0" aria-label="[[Kütük. Sol ve sağ ok çevirir, boşluk tuşu yarar.|Log. Left and right arrows turn it, the space bar chops.]]"></canvas>
 
   <header id="top">
     <div id="bar">
       <div id="stock">
-        <span>İstif <b id="count">boş</b></span>
+        <span>[[İstif|Woodpile]] <b id="count">[[boş|empty]]</b></span>
         <div class="track"><div id="fill"></div></div>
       </div>
       <nav id="modes">
-        <button id="daily" type="button">Günün kütüğü</button>
-        <button id="birth" type="button">Doğum yılın</button>
-        <button id="focus" type="button">Odak ateşi</button>
+        <button id="daily" type="button">[[Günün kütüğü|Daily log]]</button>
+        <button id="birth" type="button">[[Doğum yılın|Birth year]]</button>
+        <button id="focus" type="button">[[Odak ateşi|Focus fire]]</button>
         <button id="shapes" type="button">Best Shapes</button>
       </nav>
       <div id="tools">
-        <button id="feed" type="button" disabled>Odun at</button>
-        <button id="sound" type="button">Sesi kapat</button>
+        <button id="feed" type="button" disabled>[[Odun at|Feed fire]]</button>
+        <button id="sound" type="button">[[Sesi kapat|Mute]]</button>
+        <a id="help" href="#hakkinda" aria-label="[[Nasıl oynanır?|How to play]]">?</a>
       </div>
     </div>
     <p id="task"></p>
@@ -44,40 +44,42 @@
   <section id="hearth">
     <p id="clock" role="timer"></p>
     <div id="burn"><i></i></div>
-    <button id="stop" type="button">Bitir</button>
+    <button id="stop" type="button">[[Bitir|Stop]]</button>
   </section>
 
   <dialog id="birthBox" aria-labelledby="birthTitle">
-    <h2 id="birthTitle">Doğum yılının halkası</h2>
-    <p>O yıl yaşayan bir ağacı yar, yılın halkasını bul. Yağış bilgisi Bolu ormanlarının gerçek verisidir.</p>
-    <label for="birthYear">Doğum yılı</label>
+    <h2 id="birthTitle">[[Doğum yılının halkası|The ring of your birth year]]</h2>
+    <p>[[O yıl yaşayan bir ağacı yar, yılın halkasını bul. Yağış bilgisi Bolu ormanlarının gerçek verisidir.|Split a tree that was alive that year and find its ring. Rainfall is real data from the forests of Bolu, Türkiye.]]</p>
+    <label for="birthYear">[[Doğum yılı|Birth year]]</label>
     <input id="birthYear" type="number" inputmode="numeric" min="1930" placeholder="1990">
     <p id="birthError" class="error" role="alert"></p>
-    <button id="bring" class="main" type="button">Kütüğü getir</button>
-    <label for="giftNote">Ya da bu yılı birine gönder. Notun, kütük yarılınca görünür.</label>
-    <textarea id="giftNote" rows="3" maxlength="120" placeholder="İyi ki doğdun."></textarea>
-    <button id="gift" type="button">Hediye bağlantısı oluştur</button>
-    <button class="close" type="button">Vazgeç</button>
+    <button id="bring" class="main" type="button">[[Kütüğü getir|Bring the log]]</button>
+    <label for="giftNote">[[Ya da bu yılı birine gönder. Notun, kütük yarılınca görünür.|Or send this year to someone. Your note appears when the log is split.]]</label>
+    <textarea id="giftNote" rows="3" maxlength="120" placeholder="[[İyi ki doğdun.|Happy birthday.]]"></textarea>
+    <button id="gift" type="button">[[Hediye bağlantısı oluştur|Create gift link]]</button>
+    <button class="close" type="button">[[Vazgeç|Cancel]]</button>
   </dialog>
 
   <dialog id="shapesBox" aria-labelledby="shapesTitle">
     <h2 id="shapesTitle">Best Shapes</h2>
     <p id="average"></p>
     <ul id="gallery"></ul>
-    <button id="shareShapes" class="main" type="button">Paylaş</button>
-    <button class="close" type="button">Kapat</button>
+    <button id="shareShapes" class="main" type="button">[[Paylaş|Share]]</button>
+    <button class="close" type="button">[[Kapat|Close]]</button>
   </dialog>
 
   <dialog id="result" aria-labelledby="resultTitle">
     <h2 id="resultTitle"></h2>
     <p id="resultText"></p>
-    <label for="shareText">Paylaş</label>
+    <label for="shareText">[[Paylaş|Share]]</label>
     <textarea id="shareText" rows="3" readonly></textarea>
-    <button id="copy" class="main" type="button">Kopyala</button>
-    <button class="close" type="button">Yarmaya devam et</button>
+    <button id="copy" class="main" type="button">[[Kopyala|Copy]]</button>
+    <button class="close" type="button">[[Yarmaya devam et|Keep chopping]]</button>
   </dialog>
 
-  <div id="curtain" class="on" role="status">Ateş yakılıyor…</div>
+  <!--text-->
+
+  <div id="curtain" class="on" role="status" data-nosnippet><p><b>Korağaç</b><br>[[Odun yar, ateşi yak, odaklan.|Chop wood, light the fire, focus.]]</p></div>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

@@ -2,8 +2,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { build } from 'vite';
 
-// Paylaşılan bağlantılar bu adrese gider; başka yere koyarken değiştir.
-process.env.VITE_SHARE_URL ??= 'https://claude.ai/artifact/MvDvjz66gTvZc2XvbpdeAq';
+// Paylaşılan bağlantılar bu adrese gider. Başka yere koyarken: node scripts/single.mjs https://adres/
+process.env.VITE_SHARE_URL ??= process.argv[2] ?? 'https://claude.ai/artifact/MvDvjz66gTvZc2XvbpdeAq';
 process.env.VITE_STATS = ''; // sayaç yalnızca kendi sunucumuzda var
 
 const out = await build({ logLevel: 'warn', build: { write: false, assetsInlineLimit: 1e6, modulePreload: false } });
@@ -16,7 +16,7 @@ const text = (end) => {
 // Eski woff kopyaları gereksiz; her tarayıcı woff2 açar.
 const css = text('.css').replace(/,\s*url\([^)]*\)\s*format\(["']?woff["']?\)/g, '');
 const js = text('.js').replaceAll('</script', '<\\/script');
-const html = text('.html')
+const html = text('index.html')
   .replace(/<link rel="stylesheet"[^>]*>/, () => `<style>${css}</style>`)
   .replace(/<script type="module"[^>]*><\/script>/, () => `<script type="module">${js}</script>`);
 

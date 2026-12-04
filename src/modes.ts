@@ -4,12 +4,13 @@ import { SHAPES } from './core/shapes';
 import { MASTER } from './core/strike';
 import { restore, type Game, type Order, type Run } from './game';
 import type { Preview } from './render/preview';
+import { lang } from './lang';
 import { store, type SaveData } from './save';
 import { giftHash, home, readGift, readShapes, shapesHash, type Gift } from './share';
 import { percent, yearStory, type UI } from './ui';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const dateName = (day: number) => new Date(day * 864e5).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const dateName = (day: number) => new Date(day * 864e5).toLocaleDateString(lang('tr-TR', 'en-US'), { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 /** Günün kütüğü, doğum yılı ve hediye: düğmeler, bağlantılar, sonuç kutusu. */
 export class Modes {
@@ -35,7 +36,7 @@ export class Modes {
       if (!year) return;
       const note = $<HTMLTextAreaElement>('giftNote').value;
       this.birth.close();
-      this.show('Hediye kütük hazır', 'Bağlantıyı açan kişi kütüğü yarınca notunu görür. Not bağlantının içindedir.', `Sana ${year} yılından bir kütük: ${home}${giftHash({ year, note })}`);
+      this.show(lang('Hediye kütük hazır', 'Your gift log is ready'), lang('Bağlantıyı açan kişi kütüğü yarınca notunu görür. Not bağlantının içindedir.', 'Whoever opens the link sees your note after splitting the log. The note is inside the link.'), `${lang(`Sana ${year} yılından bir kütük:`, `A log from ${year} for you:`)} ${home}${giftHash({ year, note })}`);
     };
     for (const d of document.querySelectorAll('dialog')) {
       d.querySelector('.close')!.addEventListener('click', () => d.close());
@@ -64,7 +65,7 @@ export class Modes {
   private readYear(): number | null {
     const y = Number(this.year.value), max = new Date().getFullYear();
     const ok = Number.isInteger(y) && y >= OLDEST && y <= max;
-    $('birthError').textContent = ok ? '' : `${OLDEST} ile ${max} arasında bir yıl yaz.`;
+    $('birthError').textContent = ok ? '' : lang(`${OLDEST} ile ${max} arasında bir yıl yaz.`, `Enter a year between ${OLDEST} and ${max}.`);
     return ok ? y : null;
   }
 
@@ -88,16 +89,17 @@ export class Modes {
       this.showDaily();
     } else if (o.kind !== 'free') {
       const year = o.tree.born!;
-      const text = `${year} yılının halkası: ${yearStory(year)} ${home}${giftHash({ year, note: '' })}`;
-      if (o.kind === 'gift' && o.note) this.show('Sana bir not var', o.note, text);
-      else this.show(`${year} yılının halkası`, yearStory(year), text);
+      const title = lang(`${year} yılının halkası`, `The ring of ${year}`), text = `${title}: ${yearStory(year)} ${home}${giftHash({ year, note: '' })}`;
+      if (o.kind === 'gift' && o.note) this.show(lang('Sana bir not var', 'You have a note'), o.note, text);
+      else this.show(title, yearStory(year), text);
     }
   }
 
   private showDaily() {
     const r = this.save.daily!;
-    const verdict = r.hits <= MASTER ? 'Usta da bu kadar vurdu.' : `Usta ${MASTER} vuruşta yardı.`;
-    this.show(`${r.hits} vuruş, ${r.clean} temiz`, `${verdict} Yarın yeni kütük var.`, `Korağaç, ${dateName(r.day)}: ${r.hits} vuruş, ${r.clean} temiz ${home}#gunun`);
+    const verdict = r.hits <= MASTER ? lang('Usta da bu kadar vurdu.', 'You matched the master.') : lang(`Usta ${MASTER} vuruşta yardı.`, `The master needed ${MASTER} strikes.`);
+    const score = lang(`${r.hits} vuruş, ${r.clean} temiz`, `${r.hits} strikes, ${r.clean} clean`);
+    this.show(score, `${verdict} ${lang('Yarın yeni kütük var.', 'A new log arrives tomorrow.')}`, `Korağaç, ${dateName(r.day)}: ${score} ${home}#gunun`);
   }
 
   private average() {
@@ -107,7 +109,7 @@ export class Modes {
 
   private showShapes(rival?: number[]) {
     const { best, count } = this.save.shapes;
-    $('average').textContent = count ? `Average Accuracy: ${this.average()}, ${count} kütük` : 'Kütüğü yar. Şekle en çok benzeyen odunların burada durur.';
+    $('average').textContent = count ? `Average Accuracy: ${this.average()}, ${lang(`${count} kütük`, `logs: ${count}`)}` : lang('Kütüğü yar. Şekle en çok benzeyen odunların burada durur.', 'Split a log. The pieces closest to each shape are kept here.');
     $('shareShapes').hidden = !count;
     $('gallery').replaceChildren(...SHAPES.map(({ name }, i) => {
       const item = document.createElement('li'), art = document.createElement('div'), score = document.createElement('b'), label = document.createElement('span');
@@ -117,13 +119,13 @@ export class Modes {
         const canvas = document.createElement('canvas');
         this.preview.draw(canvas, piece);
         art.append(canvas);
-      } else art.textContent = 'Henüz yok';
+      } else art.textContent = lang('Henüz yok', 'None yet');
       score.textContent = b ? percent(b.accuracy) : '–';
       label.textContent = `Best ${name}`;
       item.append(art, score, label);
       if (rival?.[i]) {
         const r = document.createElement('span');
-        r.textContent = `Arkadaşın ${percent(rival[i])}`;
+        r.textContent = lang(`Arkadaşın ${percent(rival[i])}`, `Friend ${percent(rival[i])}`);
         item.append(r);
       }
       return item;
@@ -136,14 +138,14 @@ export class Modes {
     const { best } = this.save.shapes;
     const mine = SHAPES.filter((s) => best[s.name]).map((s) => `${s.name} ${percent(best[s.name]!.accuracy)}`).join(', ');
     $<HTMLDialogElement>('shapesBox').close();
-    this.show('Best Shapes', 'Bağlantıyı açan, puanlarını seninkilerle yan yana görür.', `Korağaç, Best Shapes: ${mine}. Ortalama ${this.average()} ${home}${shapesHash(SHAPES.map((s) => best[s.name]?.accuracy ?? 0))}`);
+    this.show('Best Shapes', lang('Bağlantıyı açan, puanlarını seninkilerle yan yana görür.', 'Whoever opens the link sees their scores next to yours.'), `Korağaç, Best Shapes: ${mine}. ${lang('Ortalama', 'Average')} ${this.average()} ${home}${shapesHash(SHAPES.map((s) => best[s.name]?.accuracy ?? 0))}`);
   }
 
   private show(title: string, text: string, share: string) {
     $('resultTitle').textContent = title;
     $('resultText').textContent = text;
     $<HTMLTextAreaElement>('shareText').value = share;
-    $('copy').textContent = 'Kopyala';
+    $('copy').textContent = lang('Kopyala', 'Copy');
     this.ui.hush();
     if (!this.box.open) this.box.showModal();
   }
@@ -152,10 +154,10 @@ export class Modes {
     const field = $<HTMLTextAreaElement>('shareText');
     try {
       await navigator.clipboard.writeText(field.value);
-      $('copy').textContent = 'Kopyalandı';
+      $('copy').textContent = lang('Kopyalandı', 'Copied');
     } catch {
       field.select(); // pano kapalı: metin seçili kalır
-      $('copy').textContent = 'Seçili metni kopyala';
+      $('copy').textContent = lang('Seçili metni kopyala', 'Copy the selected text');
     }
   }
 }

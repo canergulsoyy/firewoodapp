@@ -1,26 +1,27 @@
 import { rainfall } from './core/climate';
+import { lang } from './lang';
 import { SPECIES, type EventKind, type Tree, type TreeEvent } from './core/tree';
 
 const STORY: Record<Exclude<EventKind, 'born' | 'drought' | 'rain'>, string> = {
-  sprout: 'Filizlendi.',
-  fire: 'Örtü yangını. Ağaç yarasını kapatıp büyümüş.',
-  frost: 'Geç don. Yapraklar yanınca büyüme durmuş.',
-  light: 'Komşu ağaç devrildi. Işık açılınca halkalar genişlemiş.',
-  shade: 'Komşu ağaç gölge yaptı. Halkalar daralmış.',
-  felled: 'Kesildi.',
+  sprout: lang('Filizlendi.', 'It sprouted.'),
+  fire: lang('Örtü yangını. Ağaç yarasını kapatıp büyümüş.', 'A ground fire. The tree sealed its wound and kept growing.'),
+  frost: lang('Geç don. Yapraklar yanınca büyüme durmuş.', 'A late frost. It killed the leaves and growth stopped.'),
+  light: lang('Komşu ağaç devrildi. Işık açılınca halkalar genişlemiş.', 'A neighboring tree fell. With more light, the rings grew wider.'),
+  shade: lang('Komşu ağaç gölge yaptı. Halkalar daralmış.', 'A neighboring tree cast shade. The rings grew narrower.'),
+  felled: lang('Kesildi.', 'Felled.'),
 };
 
 /** Yılın gerçek yağışından okunan hikâye. */
 export function yearStory(year: number): string {
   const p = rainfall(year);
-  if (p === null) return 'O yılın yağış verisi yok, halkayı ağaç anlatıyor.';
-  if (Math.abs(p) < 10) return 'Yağış ortalamaya yakındı. Sakin bir büyüme yılı.';
-  return p < 0 ? `Yağış ortalamanın %${-p} altındaydı. Kurak mevsim halkayı inceltti.` : `Yağış ortalamanın %${p} üstündeydi. Yağmur halkayı genişletti.`;
+  if (p === null) return lang('O yılın yağış verisi yok, halkayı ağaç anlatıyor.', 'There is no rainfall data for that year, only the ring itself.');
+  if (Math.abs(p) < 10) return lang('Yağış ortalamaya yakındı. Sakin bir büyüme yılı.', 'Rainfall was close to average. A quiet year of growth.');
+  return p < 0 ? lang(`Yağış ortalamanın %${-p} altındaydı. Kurak mevsim halkayı inceltti.`, `Rainfall was ${-p}% below average. The dry season left a thin ring.`) : lang(`Yağış ortalamanın %${p} üstündeydi. Yağmur halkayı genişletti.`, `Rainfall was ${p}% above average. The rain left a wide ring.`);
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-export const percent = (n: number) => `%${n.toFixed(1)}`;
+export const percent = (n: number) => lang(`%${n.toFixed(1)}`, `${n.toFixed(1)}%`);
 
 export class UI {
   private core = $('core');
@@ -55,7 +56,7 @@ export class UI {
     if (!t || !e) return;
     if (!this.core.classList.contains('open')) {
       this.draw();
-      $('species').textContent = `${SPECIES[t.species]}, ${t.rings.length} yaşında`;
+      $('species').textContent = lang(`${SPECIES[t.species]}, ${t.rings.length} yaşında`, `${['Black pine', 'Oak', 'Beech', 'Birch'][t.species]}, ${t.rings.length} years old`);
       $('from').textContent = String(t.firstYear);
       $('to').textContent = String(t.lastYear);
       $('letter').textContent = this.letter;
@@ -91,12 +92,12 @@ export class UI {
 
   progress(fill: number, pieces: number) {
     $('fill').style.transform = `scaleX(${Math.min(1, fill)})`;
-    $('count').textContent = pieces ? `${pieces} odun` : 'boş';
+    $('count').textContent = pieces ? lang(`${pieces} odun`, String(pieces)) : lang('boş', 'empty');
     this.feed.disabled = pieces === 0;
   }
 
   muted(m: boolean) {
-    this.sound.textContent = m ? 'Sesi aç' : 'Sesi kapat';
+    this.sound.textContent = m ? lang('Sesi aç', 'Unmute') : lang('Sesi kapat', 'Mute');
   }
 
   curtain(text: string, middle: () => void) {

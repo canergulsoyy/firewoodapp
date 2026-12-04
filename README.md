@@ -17,12 +17,12 @@ Sunucuda yalnızca Docker gerekir. Alan adının A kaydı sunucuyu göstermeli, 
 
 ```
 npm run build
-ssh root@IP "mkdir -p halka"
-scp -r dist compose.yaml Caddyfile root@IP:halka/
-ssh root@IP "cd halka && echo SITE=alanadin.com > .env && docker compose up -d"
+ssh root@IP "mkdir -p /home/firewoodapp"
+scp -r dist compose.yaml Caddyfile root@IP:/home/firewoodapp/
+ssh root@IP "cd /home/firewoodapp && echo SITE=alanadin.com > .env && docker compose up -d"
 ```
 
-`halka`, ilk kurulumun klasörüdür; kurulu sunucuda değiştirme, yoksa ikinci bir kurulum açılır. HTTPS sertifikası kendiliğinden alınır ve yenilenir. Güncellerken `npm run build` ve `scp -r dist root@IP:halka/` yeter.
+Canlı site `/home/firewoodapp` klasöründedir; başka klasöre kurma, yoksa ikinci bir kurulum açılır. HTTPS sertifikası kendiliğinden alınır ve yenilenir. Güncellerken `npm run build` ve `scp -r dist root@IP:/home/firewoodapp/` yeter.
 
 Sunucuda 80 portunu kullanan başka bir site varsa `.env` dosyasına `SITE` yerine şunları yaz ve var olan web sunucusundan `127.0.0.1:8080` adresine yönlendir:
 
@@ -37,16 +37,16 @@ Panel `alanadin.com/istatistik` adresindedir, girişle açılır ([GoatCounter](
 
 ```
 npm run build
-scp compose.yaml Caddyfile istatistik.sh root@IP:halka/
-ssh -t root@IP "cd halka && sh istatistik.sh eposta@adresin.com"
-scp -r dist root@IP:halka/
+scp compose.yaml Caddyfile istatistik.sh root@IP:/home/firewoodapp/
+ssh -t root@IP "cd /home/firewoodapp && sh istatistik.sh eposta@adresin.com"
+scp -r dist root@IP:/home/firewoodapp/
 ```
 
 `dist` en son gitsin; sayaç kurulmadan gelen oyuncu sayılmış işaretlenir ve kaybolur.
 
 | Satır | Anlamı |
 |---|---|
-| `/` | Sayfa açılışı |
+| `/`, `/en/`, `/pomodoro/` | Sayfa açılışları |
 | `yeni-oyuncu` | İlk kez gelen oyuncu; bütün zamanların toplamı, toplam oyuncu sayısıdır |
 | `gunluk-oyuncu` | O gün gelen oyuncu; günlük görünümde oku |
 | `aylik-oyuncu` | O ay gelen oyuncu; takvim ayı seçerek oku |
@@ -69,9 +69,17 @@ Düşen her odunun kesiti üçgen, kare ve beşgenle karşılaştırılır. Puan
 
 - **Günün kütüğü:** Herkes o gün aynı kütüğü yarar. Çatlağa paralel olmayan kesik iki vuruş ister; usta 3 vuruşta bitirir. Sonuç metin olarak paylaşılır.
 - **Doğum yılın:** O yıl yaşayan bir ağaç gelir, yılın halkası odunda kırmızı görünür. Notlu hediye bağlantısı da buradan çıkar; not bağlantının içindedir, sunucuya gitmez.
-- **Odak ateşi:** Dört odunla 25 dakika yanar. Sekme arkadayken de çıtırdar.
+- **Odak ateşi:** Dört odunla 25 dakika yanar. İlk ateş bitene kadar odun gerekmez; `/pomodoro/` sayfasında hiç gerekmez. Sekme arkadayken de çıtırdar.
 
 Paylaşılan bağlantılar sayfanın kendi adresini kullanır. Farklı bir adres için derlemede `VITE_SHARE_URL` ver.
+
+## Sayfalar ve diller
+
+`index.html` şablondur; `scripts/pages.mjs` ondan `/`, `/en/` ve `/pomodoro/` sayfalarını üretir. Başlık ve açıklamalar o dosyada, sayfa metinleri `pages/` klasöründedir. Yeni sayfa eklersen `public/sitemap.xml` dosyasına da yaz.
+
+İki dilli metin şablonda `[[Türkçe|English]]`, kodda `lang('Türkçe', 'English')` diye yazılır.
+
+itch.io gibi siteler için tek dosyalık sürüm: `node scripts/single.mjs https://firewood.com.tr/`, sonra `dist-single/index.html` dosyasını yükle.
 
 ## İklim verisi
 
@@ -91,6 +99,7 @@ Paylaşılan bağlantılar sayfanın kendi adresini kullanır. Farklı bir adres
 | Ahşap renkleri ve kabuk | `src/render/woodMaterial.ts` |
 | Sesler | `src/audio.ts` |
 | Ziyaretçi sayımı | `src/stats.ts` |
+| Arama başlıkları ve sayfa metinleri | `scripts/pages.mjs`, `pages/` |
 
 `src/core` Three.js ve DOM kullanmaz, bu yüzden tarayıcısız test edilir.
 

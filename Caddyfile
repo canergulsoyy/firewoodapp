@@ -18,6 +18,11 @@
 	header @assets Cache-Control "public, max-age=31536000, immutable"
 	header X-Content-Type-Options nosniff
 
+	header /istatistik* X-Robots-Tag noindex
 	reverse_proxy /istatistik* stats:8080
 	file_server
+}
+
+www.firewood.com.tr {
+	redir https://firewood.com.tr{uri} permanent
 }

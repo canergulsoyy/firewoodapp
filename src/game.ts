@@ -15,6 +15,7 @@ import { Glow } from './render/glow';
 import { frontOutline, slotPose, type Pile } from './render/pile';
 import type { TreeAtlas } from './render/textures';
 import { COARSE, FINE, woodGeometry, type Detail } from './render/woodGeometry';
+import { lang } from './lang';
 import { store, type SaveData, type SavedPiece } from './save';
 import { percent, type UI } from './ui';
 
@@ -101,7 +102,7 @@ export class Game {
     });
     this.report();
     this.newLog();
-    if (!d.save.logs) d.ui.say('Kütüğe dokun, yar.', 0);
+    if (!d.save.logs) d.ui.say(lang('Kütüğe dokun, yar.', 'Tap the log to split it.'), 0);
   }
 
   /** Gölge haritaları yalnızca bir şey hareket ederken yenilenir. */
@@ -122,7 +123,7 @@ export class Game {
       this.newLog(o);
     } else {
       this.queued = o;
-      this.d.ui.say('Önce bu kütüğü bitir, sıradaki seninki.');
+      this.d.ui.say(lang('Önce bu kütüğü bitir, sıradaki seninki.', 'Finish this log first. Yours is next.'));
     }
   }
 
@@ -226,7 +227,7 @@ export class Game {
     const { axe, rig, ui, audio } = this.d;
     if (axe.busy) return;
     const plan = this.plan(b, point);
-    if (!plan) return ui.say('Bu yönde yeter. Kütüğü çevir, çapraz vur.');
+    if (!plan) return ui.say(lang('Bu yönde yeter. Kütüğü çevir, çapraz vur.', 'Enough cuts this way. Turn the log and strike across.'));
     ui.hush();
     const { cut, halves, strike: { angle, grain } } = plan;
     const f = rig.camera.getWorldDirection(new Vector3()).setY(0).normalize();
@@ -238,7 +239,7 @@ export class Game {
       if (stuck) {
         b.worn++;
         audio.stuck();
-        ui.say(grain === 'knot' ? 'Budağa geldi. Bir daha vur ya da çevir.' : 'Damara ters geldi. Bir daha vur ya da çatlağa paralel dur.');
+        ui.say(grain === 'knot' ? lang('Budağa geldi. Bir daha vur ya da çevir.', 'You hit a knot. Strike again or turn the log.') : lang('Damara ters geldi. Bir daha vur ya da çatlağa paralel dur.', 'That was against the grain. Strike again or line up with a crack.'));
         const lean = (Math.random() - 0.5) * 0.08;
         this.tween(0.2, 0, (k) => { b.mesh.rotation.set(lean * Math.sin(k * Math.PI), 0, lean * Math.sin(k * Math.PI)); });
       } else {
@@ -274,7 +275,7 @@ export class Game {
         o.mesh.position.z = z + (to.z - z) * ease(t);
       });
     });
-    if (!this.d.save.logs && this.standing.length === 2) this.d.ui.say('Şimdi kütüğü çevir, çapraz vur. Parçalar düşer.', 6);
+    if (!this.d.save.logs && this.standing.length === 2) this.d.ui.say(lang('Şimdi kütüğü çevir, çapraz vur. Parçalar düşer.', 'Now turn the log and strike across. The pieces will fall.'), 6);
   }
 
   /** İkinci eksen: iki yarı da altlıktan düşer. */
@@ -395,7 +396,7 @@ export class Game {
     save.phase += 0.045;
     store(save);
     this.tween(0.01, items.length * 0.11 + 0.25, () => {}, () => {
-      if (full) ui.curtain('Kışlık odun tamam.', () => this.newWinter());
+      if (full) ui.curtain(lang('Kışlık odun tamam.', 'Your winter wood is ready.'), () => this.newWinter());
       else this.newLog();
     });
   }
@@ -428,9 +429,9 @@ export class Game {
   private score() {
     const { log: o, run } = this;
     this.d.ui.task(
-      o.kind === 'daily' ? `Günün kütüğü: ${run.hits} vuruş, ${run.clean} temiz, usta ${MASTER}`
-      : o.kind === 'gift' ? 'Sana bir kütük gönderildi. Yar, gör.'
-      : o.kind === 'year' ? `${o.tree.born} yılında yaşayan bir ağaç`
+      o.kind === 'daily' ? lang(`Günün kütüğü: ${run.hits} vuruş, ${run.clean} temiz, usta ${MASTER}`, `Daily log: ${run.hits} strikes, ${run.clean} clean, master ${MASTER}`)
+      : o.kind === 'gift' ? lang('Sana bir kütük gönderildi. Yar, gör.', 'Someone sent you a log. Split it to see why.')
+      : o.kind === 'year' ? lang(`${o.tree.born} yılında yaşayan bir ağaç`, `A tree that was alive in ${o.tree.born}`)
       : '',
     );
   }

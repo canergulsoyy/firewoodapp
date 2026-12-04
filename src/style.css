@@ -5,7 +5,7 @@
   --wood: #e2bd85;
 }
 * { box-sizing: border-box; margin: 0; }
-html, body { height: 100%; overflow: hidden; background: var(--bark); }
+html, body { background: var(--bark); }
 body {
   color: var(--ink);
   font: 500 17px/1.35 'Alegreya Sans', 'Segoe UI', sans-serif;
@@ -154,6 +154,22 @@ input:focus-visible, textarea:focus-visible { outline: 3px solid var(--wood); ou
   transition: opacity 1s, visibility 1s;
 }
 #curtain.on { opacity: 1; visibility: visible; }
+
+/* Oyun ilk ekranı doldurur, metin altında durur */
+html { scrollbar-width: none; }
+#hakkinda { position: relative; z-index: 1; margin-top: 100vh; padding: 48px max(20px, 50vw - 320px); background: var(--bark); user-select: text; -webkit-user-select: text; }
+#hakkinda h1 { font-size: 34px; line-height: 1.15; }
+#hakkinda h2 { margin-top: 32px; }
+#hakkinda h3 { margin-top: 18px; }
+#hakkinda p { margin-top: 8px; }
+#hakkinda a { color: var(--wood); }
+#help { display: grid; place-items: center; width: 44px; border-radius: 6px; background: rgb(23 18 14 / .72); color: var(--ink); text-decoration: none; pointer-events: auto; }
+.focus #hakkinda { display: none; }
+#hakkinda ol { margin-top: 8px; padding-left: 1.3em; }
+#curtain b { font-size: 72px; line-height: 1.1; }
+#ignite { position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 52px; padding: 0 26px; background: var(--wood); color: var(--bark); font-weight: 800; white-space: nowrap; }
+#ignite:hover { background: #efcf9d; }
+.focus #ignite, #core.open ~ #ignite { display: none; }
 
 @media (max-width: 860px) {
   #top { left: 14px; }

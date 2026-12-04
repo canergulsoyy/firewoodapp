@@ -4,7 +4,7 @@ export interface Gift { year: number; note: string }
 export const NOTE_MAX = 120;
 
 /** Yayın adresi derlemede verilir; verilmezse sayfanın kendi adresi kullanılır. */
-export const home: string = import.meta.env?.VITE_SHARE_URL || (typeof location === 'undefined' ? '' : location.href.split('#')[0]);
+export const home: string = import.meta.env?.VITE_SHARE_URL || (typeof location === 'undefined' ? '' : location.href.split('#')[0].replace('/pomodoro/', '/'));
 
 /** Rakibin puanları: onda bir yüzde olarak, SHAPES sırasıyla. 0: henüz yok. */
 export const shapesHash = (scores: number[]) => '#sekiller-' + scores.map((s) => Math.round(s * 10)).join('-');

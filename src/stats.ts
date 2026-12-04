@@ -34,7 +34,7 @@ function players() {
 /** Açılışı ve oyuncuyu sayar. Adresin # bölümü (hediye notu) gönderilmez. */
 export function count() {
   if (!ENDPOINT || navigator.webdriver) return;
-  send('/', 'Açılış', false);
+  send(location.pathname, 'Açılış', false);
   players();
   // Telefonda sekme günlerce açık kalır; geri dönen oyuncu da o gün sayılır.
   document.addEventListener('visibilitychange', () => { if (!document.hidden) players(); });

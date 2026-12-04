@@ -1,5 +1,6 @@
 import type { Audio } from './audio';
 import type { Game } from './game';
+import { lang } from './lang';
 import type { CameraRig } from './render/camera';
 import type { Fire } from './render/fire';
 import { store, type SaveData } from './save';
@@ -30,18 +31,22 @@ export class Focus {
     if (d.save.focusUntil) this.enter(); // sayfa yenilenmiş
   }
 
-  start() {
-    const { game, save, ui } = this.d;
+  /** Oyuncu ilk ateşini bitirene kadar odun şart değil. */
+  start(free = !this.d.save.fires && this.d.save.pile.length < COST) {
+    const { game, save, ui, fire, audio } = this.d;
     if (this.active) return;
-    if (save.pile.length < COST) {
-      ui.say(`Odak ateşi ${COST} odun ister. Önce odun yar.`);
+    if (!free && save.pile.length < COST) {
+      ui.say(lang(`Odak ateşi ${COST} odun ister. Önce odun yar.`, `A focus fire needs ${COST} pieces of wood. Chop some first.`));
       return;
     }
     if (!game.settled) {
-      ui.say('Odunlar istife girsin, sonra yakalım.');
+      ui.say(lang('Odunlar istife girsin, sonra yakalım.', 'Let the wood reach the pile first.'));
       return;
     }
-    for (let i = 0; i < COST; i++) game.feed(0.6 + i * 0.35);
+    if (free) {
+      for (let i = 0; i < COST; i++) fire.feed();
+      audio.flare();
+    } else for (let i = 0; i < COST; i++) game.feed(0.6 + i * 0.35);
     save.focusUntil = Date.now() + MINUTES * 60_000;
     store(save);
     this.enter();
@@ -89,7 +94,7 @@ export class Focus {
       const day = new Date().toDateString();
       save.fires = { day, count: save.fires?.day === day ? save.fires.count + 1 : 1 };
       audio.chime();
-      ui.say(`${MINUTES} dakika doldu. Bugün yaktığın ateş: ${save.fires.count}`, 0);
+      ui.say(lang(`${MINUTES} dakika doldu. Bugün yaktığın ateş: ${save.fires.count}`, `${MINUTES} minutes are up. Fires today: ${save.fires.count}`), 0);
     }
     store(save);
     // Sekme arkadaysa önce bitiş sesi duyulsun
