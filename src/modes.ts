@@ -97,7 +97,7 @@ export class Modes {
   private showDaily() {
     const r = this.save.daily!;
     const verdict = r.hits <= MASTER ? 'Usta da bu kadar vurdu.' : `Usta ${MASTER} vuruşta yardı.`;
-    this.show(`${r.hits} vuruş, ${r.clean} temiz`, `${verdict} Yarın yeni kütük var.`, `Halka, ${dateName(r.day)}: ${r.hits} vuruş, ${r.clean} temiz ${home}#gunun`);
+    this.show(`${r.hits} vuruş, ${r.clean} temiz`, `${verdict} Yarın yeni kütük var.`, `Korağaç, ${dateName(r.day)}: ${r.hits} vuruş, ${r.clean} temiz ${home}#gunun`);
   }
 
   private average() {
@@ -136,7 +136,7 @@ export class Modes {
     const { best } = this.save.shapes;
     const mine = SHAPES.filter((s) => best[s.name]).map((s) => `${s.name} ${percent(best[s.name]!.accuracy)}`).join(', ');
     $<HTMLDialogElement>('shapesBox').close();
-    this.show('Best Shapes', 'Bağlantıyı açan, puanlarını seninkilerle yan yana görür.', `Halka, Best Shapes: ${mine}. Ortalama ${this.average()} ${home}${shapesHash(SHAPES.map((s) => best[s.name]?.accuracy ?? 0))}`);
+    this.show('Best Shapes', 'Bağlantıyı açan, puanlarını seninkilerle yan yana görür.', `Korağaç, Best Shapes: ${mine}. Ortalama ${this.average()} ${home}${shapesHash(SHAPES.map((s) => best[s.name]?.accuracy ?? 0))}`);
   }
 
   private show(title: string, text: string, share: string) {

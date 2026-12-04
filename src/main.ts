@@ -18,6 +18,7 @@ import { Preview } from './render/preview';
 import { noiseTexture, TreeAtlas } from './render/textures';
 import { woodMaterial } from './render/woodMaterial';
 import { load, store } from './save';
+import { count } from './stats';
 import { UI } from './ui';
 
 async function start() {
@@ -125,9 +126,10 @@ async function start() {
     renderer.setAnimationLoop(document.hidden ? null : frame);
   });
 
-  if (import.meta.env.DEV) Object.assign(window, { halka: { focus, game, save, renderer, rig, fire, env, get ratio() { return ratio; } } });
+  if (import.meta.env.DEV) Object.assign(window, { koragac: { focus, game, save, renderer, rig, fire, env, get ratio() { return ratio; } } });
 }
 
+count();
 start().catch((e) => {
   console.error(e);
   const c = document.getElementById('curtain')!;

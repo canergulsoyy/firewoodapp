@@ -16,7 +16,7 @@ export interface SaveData { base: number; logs: number; winters: number; phase: 
   shapes: { best: Partial<Record<ShapeName, BestShape>>; sum: number; count: number };
 }
 
-const KEY = 'halka-1';
+const KEY = 'koragac-1';
 
 const fresh = (): SaveData => ({ base: 1 + Math.floor(Math.random() * 1e6), logs: 0, winters: 0, phase: 0.14, muted: false, pile: [], daily: null, born: 0, focusUntil: 0, fires: null, shapes: { best: {}, sum: 0, count: 0 } });
 

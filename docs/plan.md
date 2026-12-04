@@ -1,4 +1,4 @@
-# Halka: geliştirme planı
+# Korağaç: geliştirme planı
 
 ## Fikir
 
@@ -25,6 +25,7 @@ src/game.ts   durum makinesi
 src/audio.ts  Web Audio sentezi
 src/ui.ts     metin, karot şeridi, düğmeler
 src/save.ts   yerel kayıt
+src/stats.ts  ziyaretçi sayımı
 ```
 
 Kural: `core` hiçbir zaman `render` içe aktarmaz.

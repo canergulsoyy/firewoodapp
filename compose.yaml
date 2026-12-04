@@ -13,5 +13,17 @@ services:
       - ./dist:/srv:ro
       - caddy:/data
 
+  # Ziyaret sayacı; panel alanadin.com/istatistik adresinde
+  stats:
+    image: arp242/goatcounter:2.7.0
+    restart: unless-stopped
+    environment:
+      GOATCOUNTER_BASE_PATH: /istatistik
+      # Bir açılış dört istek gönderir; aynı IP'deki oyuncular sınıra takılmasın
+      GOATCOUNTER_RATELIMIT: count:100/1
+    volumes:
+      - stats:/home/goatcounter/goatcounter-data
+
 volumes:
   caddy: # sertifikalar
+  stats: # ziyaret sayıları

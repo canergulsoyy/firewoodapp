@@ -123,7 +123,7 @@ export class Audio {
     this.hearth.muted = this.muted;
     void this.hearth.play().catch(() => {}); // izin yoksa ilk dokunuşta başlar
     if (!session) return;
-    session.metadata = new MediaMetadata({ title: 'Odak ateşi', artist: 'Halka' });
+    session.metadata = new MediaMetadata({ title: 'Odak ateşi', artist: 'Korağaç' });
     session.setActionHandler('play', () => { void this.hearth!.play().catch(() => {}); this.wake(); });
     session.setActionHandler('pause', () => this.hearth!.pause());
     const whole = minutes * 60;

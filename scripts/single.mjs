@@ -4,6 +4,7 @@ import { build } from 'vite';
 
 // Paylaşılan bağlantılar bu adrese gider; başka yere koyarken değiştir.
 process.env.VITE_SHARE_URL ??= 'https://claude.ai/artifact/MvDvjz66gTvZc2XvbpdeAq';
+process.env.VITE_STATS = ''; // sayaç yalnızca kendi sunucumuzda var
 
 const out = await build({ logLevel: 'warn', build: { write: false, assetsInlineLimit: 1e6, modulePreload: false } });
 const files = (Array.isArray(out) ? out[0] : out).output;
